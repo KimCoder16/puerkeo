@@ -271,6 +271,7 @@ table.lg-t{border-collapse:collapse;width:100%;min-width:560px}
 .rm-item{display:flex;gap:10px;align-items:center;background:var(--panel2);border:3px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
 .rm-item.sent{opacity:.7}
 .rm-t{white-space:pre-wrap;word-break:break-word}
+.guest #navHome,.guest #navGoals,.guest #navAbc,.guest #navRem,.guest #btnSettings,.guest #btnAddRoot{display:none!important}
 .lkbox{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:3px 2px}
 .lkname{align-self:flex-start;max-width:100%;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:#ff5c9c;text-decoration-thickness:3px;text-underline-offset:5px;overflow-wrap:anywhere}
 .lkdom{font-size:12px;color:var(--muted)}
@@ -597,7 +598,7 @@ table.lg-t{border-collapse:collapse;width:100%;min-width:560px}
 'use strict';
 
 /* ---------- CONFIGURACIÓN ---------- */
-const BUILD_ID = '20261211-093430';   // se cambia en cada versión nueva: las pestañas abiertas lo detectan y se recargan
+const BUILD_ID = '20261211-094404';   // se cambia en cada versión nueva: las pestañas abiertas lo detectan y se recargan
 const SUPABASE_URL = 'https://zikwyufkiytnylioeghc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_hQsNsFqjR9EF6ICknMv0-Q_99gKEBBK';   // clave publishable (pública por diseño)
 /* ----------------------------------- */
@@ -873,7 +874,8 @@ function normalize(s){
     const p = s.pages[id];
     p.id = id; p.kids = Array.isArray(p.kids) ? p.kids.filter(k => s.pages[k]) : [];
     p.blocks = normBlocks(p.blocks);
-    p.title = p.title || ''; p.icon = p.icon || '📄'; p.open = !!p.open;
+    p.title = p.title || ''; p.icon = p.icon || '📄'; p.open = !!p.open; p.ts = +p.ts || 0;
+    if(p.share && typeof p.share === 'object' && /^[\w-]{10,64}$/.test(p.share.token || '')) p.share = {token:p.share.token, rev:+p.share.rev || 0, pin:String(p.share.pin || '').slice(0, 16), base:(p.share.base && typeof p.share.base === 'object') ? p.share.base : {}, hash:String(p.share.hash || '')}; else delete p.share;
   }
   for(const id in s.pages){
     const p = s.pages[id];
@@ -918,13 +920,15 @@ const setSync = m => {
   const t = {local:'💾 Solo en este navegador', cloud:'☁️ Guardado en la nube', saving:'☁️ Guardando…', error:'⚠️ No se pudo guardar'};
   $('#syncLbl').textContent = t[m] || t.local;
 };
-function save(){
+function save(quiet){
   saveLocal();
+  if(shareG){ if(!quiet) schedShare(); return; }
   if(cloudOn && session){
     dirty = true; rev++;
     setSync('saving');
     clearTimeout(pushTimer);
     pushTimer = setTimeout(pushCloud, 900);
+    if(!quiet && sharedRoots().length) schedShare();
   }
 }
 async function pushCloud(){
@@ -951,7 +955,7 @@ async function refreshFromCloud(){
   const { data, error } = await sb.from('chiquero').select('data,updated_at').eq('user_id', session.user.id).maybeSingle();
   if(error || !data || !data.data) return;
   if(lastCloudTs && new Date(data.updated_at) > new Date(lastCloudTs) && !dirty){
-    state = normalize(data.data); lastCloudTs = data.updated_at; saveLocal();
+    state = normalize(data.data); lastCloudTs = data.updated_at; saveLocal(); pageHash.clear();
     ensureRT(); syncLabels(); applyTheme();
     if(cur !== 'home' && cur !== 'goals' && cur !== 'abc' && cur !== 'rem' && !state.pages[cur]) cur = 'home';
     renderAll(); toast('Actualicé tus cosas desde la nube ☁️');
@@ -1291,7 +1295,7 @@ function duplicatePage(id, parent){
   const src = P(id), nid = uid();
   const cp = clone(src);
   cp.id = nid; cp.title = (parent === undefined ? (src.title || 'Sin título') + ' (copia)' : src.title);
-  reId(cp.blocks); cp.kids = []; cp.open = false;
+  reId(cp.blocks); cp.kids = []; cp.open = false; delete cp.share;
   const par = parent === undefined ? src.parent : parent;
   cp.parent = par; state.pages[nid] = cp;
   if(parent === undefined){ const arr = par ? P(par).kids : state.root; arr.splice(arr.indexOf(id)+1, 0, nid); }
@@ -1334,9 +1338,9 @@ function renderTree(){
   const walk = (ids, depth) => ids.forEach(id => {
     const p = P(id); if(!p) return;
     const row = document.createElement('div');
-    row.className = 'row' + (cur === id ? ' active' : ''); row.dataset.id = id; row.draggable = true;
+    row.className = 'row' + (cur === id ? ' active' : ''); row.dataset.id = id; row.draggable = !(shareG && id === shareG.rootId);
     row.style.paddingLeft = (6 + depth*14) + 'px';
-    row.innerHTML = '<button class="chev ' + (p.kids.length ? '' : 'empty') + '" tabindex="-1">' + (p.open ? '▾' : '▸') + '</button><span class="ico">' + iconHTML(p.icon) + '</span><span class="ttl">' + esc(p.title || 'Sin título') + '</span><span class="acts"><button class="mini add" title="Nueva subpágina">+</button><button class="mini more" title="Más opciones">⋯</button></span>';
+    row.innerHTML = '<button class="chev ' + (p.kids.length ? '' : 'empty') + '" tabindex="-1">' + (p.open ? '▾' : '▸') + '</button><span class="ico">' + iconHTML(p.icon) + '</span><span class="ttl">' + esc(p.title || 'Sin título') + (p.share ? ' <span title="Compartida">🔗</span>' : '') + '</span><span class="acts"><button class="mini add" title="Nueva subpágina">+</button><button class="mini more" title="Más opciones">⋯</button></span>';
     t.append(row);
     if(p.open && p.kids.length) walk(p.kids, depth+1);
   });
@@ -1370,7 +1374,7 @@ $('#tree').addEventListener('click', e => {
   if(e.target.closest('.add')){ const np = newPage(id); renderTree(); go(np.id); setTimeout(() => { const t = $('#pgTitle'); if(t) t.focus(); }, 30); return; }
   if(e.target.closest('.more')){
     const r = e.target.closest('.more').getBoundingClientRect();
-    showMenu([
+    let items = [
       ['✏️ Renombrar', () => startRename(id)],
       ['🎀 Cambiar ícono', () => changeIcon(id, row)],
       ['➕ Nueva subpágina', () => { const np = newPage(id); renderTree(); go(np.id); }],
@@ -1379,8 +1383,11 @@ $('#tree').addEventListener('click', e => {
       ['➡ Meter en la de arriba', () => indentPage(id)],
       ...(P(id).parent ? [['⬅ Sacar un nivel', () => outdentPage(id)]] : []),
       ['📄 Duplicar', () => { duplicatePage(id); save(); renderTree(); toast('Página duplicada'); }],
-      ['🗑 Eliminar', async () => { const n = descendants(id).length; if(await ask('¿Eliminar "' + (P(id).title || 'Sin título') + '"?', n ? 'Se eliminarán también sus ' + n + ' subpáginas.' : 'Esta acción no se puede deshacer.', 'Eliminar')){ deletePage(id); renderTree(); renderAll(); } }, true]
-    ], r.left, r.bottom + 4);
+      ...(!shareG ? [['🔗 Compartir…', () => openShare(id)]] : []),
+      ['🗑 Eliminar', async () => { const n = descendants(id).length, sh = [id, ...descendants(id)].some(i => P(i).share); if(await ask('¿Eliminar "' + (P(id).title || 'Sin título') + '"?', (n ? 'Se eliminarán también sus ' + n + ' subpáginas.' : 'Esta acción no se puede deshacer.') + (sh ? ' También dejará de estar compartida.' : ''), 'Eliminar')){ if(sh) await dropShares(id); deletePage(id); renderTree(); renderAll(); } }, true]
+    ];
+    if(shareG && id === shareG.rootId) items = items.filter(x => /Renombrar|ícono|Nueva subpágina/.test(x[0]));
+    showMenu(items, r.left, r.bottom + 4);
     return;
   }
   go(id);
@@ -1424,11 +1431,13 @@ $('#backdrop').addEventListener('click', () => openSide(false));
 addEventListener('resize', () => { if(!isMobile()){ $('#sidebar').classList.remove('open'); $('#backdrop').classList.add('hidden'); } });
 
 function go(id){
-  const h = '#/' + id;
+  if(shareG){ if(!state.pages[id]) id = shareG.rootId; }
+  const h = shareG ? '#/s/' + shareG.token + '/' + id : '#/' + id;
   if(location.hash === h) route(); else location.hash = h;
 }
 function route(){
-  const h = location.hash.replace(/^#\/?/, '');
+  let h = location.hash.replace(/^#\/?/, '');
+  if(shareG){ h = h.split('/')[2] || ''; cur = state.pages[h] ? h : shareG.rootId; renderAll(); if(isMobile()) openSide(false); return; }
   cur = (h === 'goals' || h === 'abc' || h === 'rem') ? h : (h && h !== 'home' && state.pages[h]) ? h : 'home';
   renderAll();
   if(isMobile()) openSide(false);
@@ -1436,7 +1445,7 @@ function route(){
 window.addEventListener('hashchange', () => { if(state) route(); });
 function renderCrumbs(){
   const c = $('#crumbs');
-  const parts = [['home', '🏠 Entrada']];
+  const parts = shareG ? [] : [['home', '🏠 Entrada']];
   if(cur === 'goals') parts.push(['goals', '🎯 Objetivos']);
   else if(cur === 'abc') parts.push(['abc', '🧠 Psicología']);
   else if(cur === 'rem') parts.push(['rem', '🔔 Reminders']);
@@ -2217,6 +2226,7 @@ function openViewer(it, url){
 function fileView(d, b){
   [...d.children].forEach(ch => { if(!ch.classList.contains('bh')) ch.remove(); });
   d.classList.add('fl');
+  if(shareG){ const n = document.createElement('div'); n.className = 'flbox'; n.textContent = '🖼️ Imágenes y PDFs no están disponibles en páginas compartidas'; d.append(n); return; }
   const box = document.createElement('div'); box.className = 'flbox'; d.append(box);
   const grid = document.createElement('div'); grid.className = 'flgrid'; box.append(grid);
   const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = 'image/*,application/pdf'; inp.hidden = true; box.append(inp);
@@ -2789,6 +2799,227 @@ async function remTest(){
 }
 setInterval(async () => { if(cur === 'rem' && !document.hidden && cloudOn && session){ await remLoad(); drawRemList(); } }, 30000);
 
+
+/* =====================================================================
+   COMPARTIR PÁGINAS (link + código) — sincronización por página
+   ===================================================================== */
+let shareG = null, shareT = null;                 // shareG = modo invitado {token,pin,rootId,gsb}
+const shareAds = new Map(), pageHash = new Map();
+const canon = o => Array.isArray(o) ? '[' + o.map(canon).join(',') + ']' : (o && typeof o === 'object') ? '{' + Object.keys(o).sort().map(k => JSON.stringify(k) + ':' + canon(o[k])).join(',') + '}' : JSON.stringify(o === undefined ? null : o);
+const hash53 = s => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for(let i = 0; i < s.length; i++){ const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36); };
+const pgSig = (p, isRoot) => canon({t:p.title, i:p.icon, p:isRoot ? null : p.parent, k:p.kids, b:p.blocks});
+const sharedRoots = () => Object.values(state.pages).filter(p => p.share && p.share.token);
+const subIds = rootId => [rootId, ...descendants(rootId)];
+const tsMap = M => { const o = {}; Object.values(M.pages).forEach(p => { o[p.id] = +p.ts || 0; }); return o; };
+const shareLink = t => location.origin + location.pathname + '#/s/' + t;
+function stampPages(ids, rootId){
+  ids.forEach(id => { const p = state.pages[id]; if(!p) return; const h = pgSig(p, id === rootId), old = pageHash.get(id); if(old !== h){ if(old !== undefined || !p.ts) p.ts = Date.now(); pageHash.set(id, h); } });
+}
+function packShare(ids, rootId){
+  const pages = {};
+  ids.forEach(id => { const p = state.pages[id]; if(!p) return; pages[id] = {id, title:p.title, icon:p.icon, parent:id === rootId ? null : p.parent, kids:p.kids.slice(), blocks:clone(p.blocks), ts:+p.ts || 0}; });
+  return {root:rootId, pages};
+}
+function mergeShare(L, R, B){
+  const M = {}, ids = new Set([...Object.keys(L.pages), ...Object.keys(R.pages)]);
+  ids.forEach(id => {
+    const l = L.pages[id], r = R.pages[id];
+    if(l && r) M[id] = (l.ts >= r.ts) ? l : r;
+    else if(l){ if(!(id in B) || l.ts > B[id]) M[id] = l; }
+    else if(!(id in B) || r.ts > B[id]) M[id] = r;
+  });
+  const rootId = L.root; if(!M[rootId]) M[rootId] = L.pages[rootId] || R.pages[rootId];
+  M[rootId].parent = null;
+  Object.values(M).forEach(p => { if(p.id !== rootId && (!p.parent || !M[p.parent] || p.parent === p.id)) p.parent = rootId; });
+  Object.values(M).forEach(p => {
+    const want = Object.values(M).filter(q => q.parent === p.id).map(q => q.id), kept = (p.kids || []).filter(k => want.includes(k));
+    p.kids = [...kept, ...want.filter(k => !kept.includes(k))];
+  });
+  return {root:rootId, pages:M};
+}
+function applyShare(M, rootId, isGuest){
+  const before = state.pages[cur] ? pgSig(state.pages[cur], cur === rootId) : null;
+  const old = isGuest ? Object.keys(state.pages) : subIds(rootId), opens = {};
+  old.forEach(i => { opens[i] = !!(state.pages[i] && state.pages[i].open); });
+  const prevRoot = state.pages[rootId];
+  old.forEach(i => { if(i !== rootId) delete state.pages[i]; });
+  Object.values(M.pages).forEach(pg => {
+    const np = {id:pg.id, title:String(pg.title || '').slice(0, 200), icon:pg.icon || '📄', parent:pg.parent || null, kids:(pg.kids || []).filter(k => M.pages[k]), blocks:normBlocks(clone(pg.blocks || [])), ts:+pg.ts || 0, open:!!opens[pg.id]};
+    if(pg.id === rootId){ np.parent = isGuest ? null : (prevRoot ? prevRoot.parent : null); if(prevRoot && prevRoot.share) np.share = prevRoot.share; }
+    state.pages[pg.id] = np; pageHash.set(pg.id, pgSig(np, pg.id === rootId));
+  });
+  if(isGuest){ state.root = [rootId]; state.pages[rootId].open = true; }
+  if(!$('#app').classList.contains('locked')){
+    if(cur !== 'home' && cur !== 'goals' && cur !== 'abc' && cur !== 'rem' && !state.pages[cur]) go(isGuest ? rootId : 'home');
+    else { renderTree(); const a = state.pages[cur] ? pgSig(state.pages[cur], cur === rootId) : null; if(before !== a) renderAll(); }
+  }
+}
+/* motor de sincronización (igual para quien comparte y para invitados) */
+async function runSync(ad){
+  if(ad.busy){ ad.again = true; return; }
+  ad.busy = true;
+  try {
+    for(let i = 0; i < 4; i++){
+      const local = ad.getLocal(), lh = hash53(canon(local)), dirtyLocal = lh !== ad.getHash();
+      const rrev = await ad.fetchRev();
+      if(rrev == null){ ad.gone(); return; }
+      if(rrev === ad.getRev() && !dirtyLocal){ ad.status('ok'); return; }
+      let remote = null, merged = local;
+      if(rrev !== ad.getRev()){ remote = await ad.fetchFull(); if(!remote){ ad.gone(); return; } merged = mergeShare(local, remote.data, ad.getBase()); }
+      if(canon(merged) !== canon(local)) ad.apply(merged);
+      if(!remote || canon(merged) !== canon(remote.data)){
+        ad.status('saving');
+        const r = await ad.push(merged, remote ? remote.rev : ad.getRev());
+        if(r && r.conflict) continue;
+        if(!r || !r.ok) throw new Error((r && r.error) || 'push');
+        ad.setRev(r.rev);
+      } else ad.setRev(remote.rev);
+      ad.setBase(tsMap(merged)); ad.setHash(hash53(canon(ad.getLocal()))); ad.persist(); ad.status('ok');
+      return;
+    }
+  } catch(e){ console.warn('compartir:', e); ad.error(e); }
+  finally { ad.busy = false; if(ad.again){ ad.again = false; setTimeout(() => runSync(ad), 300); } }
+}
+function ownerAd(rootId){
+  const token = P(rootId).share.token; let ad = shareAds.get(token); if(ad && ad.rootId === rootId) return ad;
+  ad = {token, rootId, busy:false, again:false,
+    sh(){ const p = P(this.rootId); return p && p.share && p.share.token === this.token ? p.share : null; },
+    getLocal(){ const ids = subIds(this.rootId); stampPages(ids, this.rootId); return packShare(ids, this.rootId); },
+    async fetchRev(){ const { data, error } = await sb.from('chiquero_shares').select('rev').eq('token', this.token).maybeSingle(); if(error) throw error; return data ? data.rev : null; },
+    async fetchFull(){ const { data, error } = await sb.from('chiquero_shares').select('rev,data').eq('token', this.token).maybeSingle(); if(error) throw error; return data; },
+    async push(M, r){ const { data, error } = await sb.rpc('share_owner_push', {p_token:this.token, p_data:M, p_rev:r}); if(error) throw error; return data; },
+    getRev(){ const s = this.sh(); return s ? (s.rev || 0) : 0; }, setRev(v){ const s = this.sh(); if(s) s.rev = v; },
+    getBase(){ const s = this.sh(); return (s && s.base) || {}; }, setBase(b){ const s = this.sh(); if(s) s.base = b; },
+    getHash(){ const s = this.sh(); return s ? s.hash || '' : ''; }, setHash(h){ const s = this.sh(); if(s) s.hash = h; },
+    apply(M){ applyShare(M, this.rootId, false); }, persist(){ save(true); }, status(){}, error(){},
+    gone(){ const p = P(this.rootId); if(p) delete p.share; shareAds.delete(this.token); save(true); renderTree(); toast('Una página dejó de estar compartida'); }
+  };
+  shareAds.set(token, ad); return ad;
+}
+function guestAd(){
+  const G = shareG;
+  const call = async (fn, args) => { const { data, error } = await G.gsb.rpc(fn, args); if(error) throw error; if(data && data.error) throw new Error(data.error); return data; };
+  return G.ad || (G.ad = {busy:false, again:false, rev:0, base:{}, hash:'',
+    getLocal(){ const ids = Object.keys(state.pages); stampPages(ids, G.rootId); return packShare(ids, G.rootId); },
+    async fetchRev(){ try { const d = await call('share_rev', {p_token:G.token, p_pin:G.pin}); return d.rev; } catch(e){ if(e.message === 'gone') return null; throw e; } },
+    async fetchFull(){ try { return await call('share_open', {p_token:G.token, p_pin:G.pin}); } catch(e){ if(e.message === 'gone') return null; throw e; } },
+    async push(M, r){ return await call('share_save', {p_token:G.token, p_pin:G.pin, p_data:M, p_rev:r}); },
+    getRev(){ return this.rev; }, setRev(v){ this.rev = v; }, getBase(){ return this.base; }, setBase(b){ this.base = b; }, getHash(){ return this.hash; }, setHash(h){ this.hash = h; },
+    apply(M){ applyShare(M, G.rootId, true); }, persist(){ saveLocal(); },
+    status(s){ $('#syncLbl').textContent = s === 'saving' ? '🔗 Compartida · guardando…' : '🔗 Página compartida · guardado'; },
+    gone(){ toast('Esta página ya no está compartida'); $('#syncLbl').textContent = '🔗 Ya no está compartida'; },
+    error(e){ if(e && e.message === 'bad_pin'){ toast('El código cambió. Pídeselo de nuevo a quien te compartió la página.'); guestAskPin('El código cambió, ingresa el nuevo'); } else if(e && e.message === 'locked') toast('Demasiados intentos. Espera unos minutos.'); else $('#syncLbl').textContent = '⚠️ No se pudo guardar'; }
+  });
+}
+function syncAllShares(){
+  if(shareG){ if(shareG.ad || shareG.ready) runSync(guestAd()); return; }
+  if(!(cloudOn && session)) return;
+  sharedRoots().forEach(p => runSync(ownerAd(p.id)));
+}
+function schedShare(){ clearTimeout(shareT); shareT = setTimeout(syncAllShares, 1500); }
+setInterval(() => { if(!document.hidden && state) syncAllShares(); }, 15000);
+document.addEventListener('visibilitychange', () => { if(state && !document.hidden) setTimeout(syncAllShares, 300); else if(state && shareG) syncAllShares(); });
+
+/* ---------- quien comparte: ventana ---------- */
+const randCode = () => { const a = new Uint32Array(1); crypto.getRandomValues(a); return String(10000000 + (a[0] % 90000000)); };
+function shareModal(){
+  let m = $('#shareModal');
+  if(!m){ m = document.createElement('div'); m.id = 'shareModal'; m.className = 'modal hidden'; m.innerHTML = '<div class="card" style="width:min(460px,100%)"><button class="btn sm close" data-x>✕</button><div id="shBody"></div></div>'; document.body.append(m); m.addEventListener('mousedown', e => { if(e.target === m) m.classList.add('hidden'); }); m.addEventListener('click', e => { if(e.target.closest('[data-x]')) m.classList.add('hidden'); }); }
+  return m;
+}
+function dropShares(id){
+  const roots = [id, ...descendants(id)].filter(i => P(i) && P(i).share);
+  return Promise.all(roots.map(async i => { try { await sb.rpc('share_delete', {p_token:P(i).share.token}); } catch(e){} shareAds.delete(P(i).share.token); }));
+}
+function openShare(id){
+  const p = P(id); if(!p) return;
+  if(!(cloudOn && session)) return toast('Compartir necesita la nube: entra con tu cuenta');
+  let a = p; while(a.parent){ a = P(a.parent); if(a.share) return toast('Esta página ya forma parte de «' + (a.title || 'Sin título') + '», que está compartida'); }
+  if(!p.share && descendants(id).some(i => P(i).share)) return toast('Dentro de esta página hay otra compartida; déjala de compartir primero');
+  const m = shareModal(), body = $('#shBody', m); m.classList.remove('hidden');
+  const draw = (msg) => {
+    const s = p.share;
+    if(!s){
+      body.innerHTML = '<h2>🔗 Compartir</h2><p style="margin:0 0 10px">«' + esc(p.title || 'Sin título') + '» y sus subpáginas. Cualquiera que tenga el <b>link</b> y el <b>código</b> podrá verla y editarla.</p><div class="fld"><label>Código (4 a 16 letras o números)</label><input type="text" id="shPin" maxlength="16" autocomplete="off" value="' + randCode() + '"></div><div class="err" id="shErr">' + esc(msg || '') + '</div><button class="btn pink" id="shGo">Crear link</button>';
+      $('#shGo', body).onclick = async () => {
+        const pin = $('#shPin', body).value.trim(); if(!/^[A-Za-z0-9]{4,16}$/.test(pin)) return draw('El código debe tener de 4 a 16 letras o números, sin espacios');
+        $('#shGo', body).disabled = true;
+        const ids = subIds(id); ids.forEach(i => { state.pages[i].ts = Date.now(); pageHash.set(i, pgSig(state.pages[i], i === id)); });
+        const M = packShare(ids, id);
+        const { data, error } = await sb.rpc('share_create', {p_title:p.title || 'Página', p_pin:pin, p_data:M});
+        if(error || !data || data.error) return draw(error && /share_create|schema cache|function/i.test(error.message) ? 'Falta correr setup-compartir.sql en Supabase' : 'No pude crear el link: ' + ((error && error.message) || (data && data.error)));
+        p.share = {token:data.token, rev:data.rev, pin, base:tsMap(M), hash:hash53(canon(M))};
+        save(true); renderTree(); draw('');
+      };
+      return;
+    }
+    const link = shareLink(s.token);
+    body.innerHTML = '<h2>🔗 Página compartida</h2><p style="margin:0 0 8px">Pásales el link y el código <b>por separado</b>. Cualquiera con ambos puede ver y editar «' + esc(p.title || 'Sin título') + '» y sus subpáginas.</p><div class="fld"><label>Link</label><div class="rm-row" style="margin:0"><input type="text" id="shLink" readonly style="flex:1;min-width:0;font-size:15px" value="' + esc(link) + '"><button class="btn" id="shCopy">Copiar</button></div></div><div class="fld"><label>Código</label><div class="rm-row" style="margin:0"><input type="text" id="shPin" maxlength="16" autocomplete="off" style="flex:1;min-width:0" value="' + esc(s.pin || '') + '"><button class="btn" id="shPinSave">Cambiar</button></div></div><div class="err" id="shErr">' + esc(msg || '') + '</div><button class="btn" id="shStop" style="margin-top:6px">⛔ Dejar de compartir</button>';
+    $('#shCopy', body).onclick = async () => { try { await navigator.clipboard.writeText(link); toast('Link copiado 📋'); } catch(e){ $('#shLink', body).select(); toast('Selecciónalo y cópialo'); } };
+    $('#shPinSave', body).onclick = async () => {
+      const pin = $('#shPin', body).value.trim(); if(!/^[A-Za-z0-9]{4,16}$/.test(pin)) return draw('El código debe tener de 4 a 16 letras o números');
+      const { data, error } = await sb.rpc('share_set_pin', {p_token:s.token, p_pin:pin});
+      if(error || (data && data.error)) return draw('No pude cambiar el código'); s.pin = pin; save(true); draw('Código cambiado ✔');
+    };
+    $('#shStop', body).onclick = async () => {
+      if(!await ask('¿Dejar de compartir?', 'El link y el código dejan de funcionar. Tu página se queda contigo tal como está.', 'Dejar de compartir')) return;
+      await dropShares(id); delete p.share; save(true); renderTree(); m.classList.add('hidden'); toast('Ya no está compartida');
+    };
+  };
+  draw('');
+}
+
+/* ---------- invitado: pide el código y abre la página ---------- */
+function guestAskPin(msg){
+  let m = $('#gPin');
+  if(!m){
+    m = document.createElement('div'); m.id = 'gPin'; m.className = 'modal'; m.style.zIndex = 95;
+    m.innerHTML = '<div class="card" style="width:min(380px,100%)"><canvas id="gPig" width="32" height="34"></canvas><h2>Página compartida 🐷</h2><p id="gMsg" style="margin:0 0 10px;color:var(--muted)">Ingresa el código que te dieron.</p><form id="gForm"><div class="fld"><input type="password" id="gCode" autocomplete="off" maxlength="16" placeholder="Código" required></div><div class="err" id="gErr"></div><button class="btn pink" type="submit">Entrar</button></form></div>';
+    document.body.append(m);
+    try { paintTo($('#gPig'), {skin:0, outfit:{head:{i:'bow', c:'#ff8fb0'}}}); } catch(e){}
+    $('#gForm').addEventListener('submit', async e => {
+      e.preventDefault(); const code = $('#gCode').value.trim(), btn = $('#gForm button'); btn.disabled = true; $('#gErr').textContent = '';
+      const r = await guestOpen(code); btn.disabled = false;
+      if(r === 'ok'){ m.classList.add('hidden'); $('#gCode').value = ''; }
+      else $('#gErr').textContent = r === 'bad_pin' ? 'Código incorrecto' : r === 'locked' ? 'Demasiados intentos. Espera unos 15 minutos.' : r === 'gone' ? 'Este link ya no existe.' : 'No pude abrir la página. Revisa tu conexión.';
+    });
+  }
+  if(msg) $('#gMsg').textContent = msg;
+  m.classList.remove('hidden'); setTimeout(() => $('#gCode').focus(), 50);
+}
+async function guestOpen(pin){
+  const G = shareG;
+  const { data, error } = await G.gsb.rpc('share_open', {p_token:G.token, p_pin:pin});
+  if(error) return 'error';
+  if(data && data.error) return data.error;
+  G.pin = pin; try { sessionStorage.setItem('puerkeo.pin.' + G.token, pin); } catch(e){}
+  const M = data.data; G.rootId = M.root;
+  if(!G.ready){
+    state = defaultState(); state.pages = {}; state.root = [];
+    applyShare(M, G.rootId, true);
+    state.name = ''; document.title = (state.pages[G.rootId].title || 'Página compartida') + ' · Mi Puerkeo';
+    const ad = guestAd(); ad.rev = data.rev; ad.base = tsMap(M);
+    ad.hash = hash53(canon(packShare(Object.keys(state.pages), G.rootId)));
+    G.ready = true; setSync('local'); ad.status('ok');
+    history.replaceState(null, '', '#/s/' + G.token + '/' + G.rootId);
+    boot();
+  } else { runSync(guestAd()); }
+  return 'ok';
+}
+async function startGuest(token){
+  document.body.classList.add('guest');
+  $('#app').classList.add('locked');
+  LS_KEY = 'chiquero.share.' + token;
+  try { await loadScript('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js'); }
+  catch(e){ document.body.innerHTML = '<p style="padding:30px;font:18px sans-serif">No pude cargar la página. Revisa tu conexión.</p>'; return; }
+  shareG = {token, pin:'', rootId:null, ready:false, ad:null,
+    gsb:window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {auth:{persistSession:false, autoRefreshToken:false}})};
+  state = defaultState(); state.pages = {}; state.root = []; applyTheme(); drawLogos();
+  let saved = ''; try { saved = sessionStorage.getItem('puerkeo.pin.' + token) || ''; } catch(e){}
+  if(saved && await guestOpen(saved) === 'ok') return;
+  guestAskPin();
+}
+
 /* =====================================================================
    AUTORREGISTRO ABC (¿Qué pasó? / ¿Qué pensé? / Emoción / Conducta)
    ===================================================================== */
@@ -2970,7 +3201,7 @@ async function importData(obj){
   Object.entries(src.pages).forEach(([id, p]) => {
     const blocks = normBlocks(clone(p.blocks || [])); reId(blocks);
     eachBlock(blocks, b => { if(b.t === 'sub') b.x = map[b.x] || ''; });
-    state.pages[map[id]] = {id:map[id], title:p.title || '', icon:p.icon || '📄', open:false,
+    state.pages[map[id]] = {id:map[id], ts:0, title:p.title || '', icon:p.icon || '📄', open:false,
       parent:(p.parent && map[p.parent]) ? map[p.parent] : null,
       kids:(p.kids || []).filter(k => map[k]).map(k => map[k]), blocks};
   });
@@ -3022,13 +3253,14 @@ function boot(){
   if(!location.hash) history.replaceState(null, '', '#/home');
   route();
   $('#app').classList.remove('locked');
+  setTimeout(syncAllShares, 900);
 }
 document.addEventListener('visibilitychange', () => {
   if(!state) return;
   if(document.hidden){ if(cloudOn && session && dirty) pushCloud(); }
   else refreshFromCloud();
 });
-window.addEventListener('pagehide', () => { if(state){ saveLocal(); if(cloudOn && session && dirty) pushCloud(); } });
+window.addEventListener('pagehide', () => { if(state){ saveLocal(); if(cloudOn && session && dirty) pushCloud(); if(shareG && shareG.ready) syncAllShares(); } });
 
 /* ---------- versión nueva: las pestañas abiertas se recargan solas ---------- */
 let vBusy = false, vNew = false;
@@ -3054,6 +3286,8 @@ setInterval(checkVersion, 60000);
 document.addEventListener('visibilitychange', () => { if(!document.hidden) checkVersion(); });
 window.addEventListener('focus', checkVersion);
 async function main(){
+  const gm = location.hash.match(/^#\/s\/([A-Za-z0-9_-]{10,64})/);
+  if(gm && SUPABASE_URL && SUPABASE_ANON_KEY){ await startGuest(gm[1]); return; }
   drawLogos();
   applyTheme();
   if(!SUPABASE_URL || !SUPABASE_ANON_KEY){
