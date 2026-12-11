@@ -245,9 +245,56 @@ table.lg-t{border-collapse:collapse;width:100%;min-width:560px}
   .lg-t.cards td:not([data-l]){grid-column:1/-1;text-align:right}
   .lg-t.cards td[data-l=Concepto],.lg-t.cards td[data-l="Qué pasó"],.lg-t.cards td[data-l=Nombre]{grid-column:1/-1}
 }
+.flbox{flex:1;min-width:0;border:3px dashed var(--line);border-radius:10px;padding:10px;background:var(--panel2);display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.flbox.over{background:var(--hl)}
+.flgrid{display:flex;flex-wrap:wrap;gap:10px}
+.flcard{position:relative;width:150px;background:var(--panel);border:3px solid var(--line);box-shadow:3px 3px 0 var(--shadowc);border-radius:8px;overflow:hidden}
+.flth{display:block;width:100%;height:110px;padding:0;border:0;background:var(--hl);cursor:pointer}
+.flth img{width:100%;height:100%;object-fit:cover;display:block}
+.flpdf{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;font-size:38px}
+.flpdf small{font-size:13px;color:var(--muted)}
+.flname{font-size:13px;padding:4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.flname small{display:block;color:var(--muted)}
+.flx{position:absolute;top:4px;right:4px;border:2px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:6px;width:24px;height:24px;line-height:18px;cursor:pointer;opacity:.9}
+.fviewer{position:fixed;inset:0;z-index:200;background:rgba(30,15,25,.82);display:flex;flex-direction:column;align-items:center;padding:12px;gap:10px}
+.fviewer.hidden{display:none}
+.fv-bar{width:100%;max-width:1000px;display:flex;justify-content:space-between;gap:10px;align-items:center;color:#fff}
+.fv-bar b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fviewer img{max-width:100%;max-height:calc(100% - 50px);object-fit:contain;background:#fff;border-radius:6px}
+.fviewer iframe{width:100%;max-width:1000px;flex:1;border:0;background:#fff;border-radius:6px}
+@media (max-width:800px){.flcard{width:calc(50% - 5px)}}
+.rm-card{background:var(--panel2);border:3px solid var(--line);box-shadow:3px 3px 0 var(--shadowc);border-radius:10px;padding:10px 12px;margin-bottom:12px}
+.rm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.rm-ta{display:block;width:100%;min-height:80px;margin-top:6px;border:3px solid var(--line);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;padding:6px 8px;resize:vertical}
+.rm-row select.lg-in{width:auto;flex:none}.rm-row input[type=number].lg-in{flex:none}
+.rm-arrow{color:var(--muted);font-size:14px}
+.rm-item{display:flex;gap:10px;align-items:center;background:var(--panel2);border:3px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:8px}
+.rm-item.sent{opacity:.7}
+.rm-t{white-space:pre-wrap;word-break:break-word}
 .lkbox{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding:3px 2px}
 .lkname{align-self:flex-start;max-width:100%;color:var(--ink);font-weight:600;text-decoration:underline;text-decoration-color:#ff5c9c;text-decoration-thickness:3px;text-underline-offset:5px;overflow-wrap:anywhere}
 .lkdom{font-size:12px;color:var(--muted)}
+
+/* ---------- autorregistro ABC ---------- */
+.abc-t{width:100%;border-collapse:separate;border-spacing:0;border:3px solid var(--line);border-radius:8px;overflow:hidden;background:var(--panel2);table-layout:fixed}
+.abc-t th{background:var(--hl);padding:6px 8px;border-bottom:3px solid var(--line);border-right:2px solid var(--line);text-align:center;font-size:15px}
+.abc-t td{border-bottom:2px solid var(--line);border-right:2px solid var(--line);padding:0;vertical-align:top}
+.abc-t th:last-child,.abc-t td:last-child{border-right:0}
+.abc-t tr:last-child td{border-bottom:0}
+.abc-t textarea{display:block;width:100%;border:0;background:transparent;resize:none;padding:6px 8px;font:inherit;color:var(--ink);min-height:64px;overflow:hidden;outline:none}
+.abc-t textarea:focus{background:var(--hl)}
+.abc-t th:nth-child(3){width:36%}.abc-t th:nth-child(2),.abc-t th:nth-child(5){width:19%}.abc-t .c-date{width:118px}.abc-t .c-emo{width:150px}.abc-t .c-del{width:38px;text-align:center;vertical-align:middle}
+.abc-t input[type=date]{width:100%;border:0;background:transparent;font:inherit;color:var(--ink);padding:6px 4px;outline:none}
+.abc-lbl{display:none}
+@media (max-width:800px){
+  .abc-t,.abc-t tbody,.abc-t tr,.abc-t td{display:block;width:auto}
+  .abc-t thead{display:none}
+  .abc-t tr{border-bottom:3px solid var(--line);padding:6px 0}
+  .abc-t td{border-right:0;border-bottom:0}
+  .abc-t .c-date,.abc-t .c-emo,.abc-t .c-del{width:auto}
+  .abc-t .c-del{text-align:right;padding-right:8px}
+  .abc-lbl{display:block;font-size:13px;color:var(--muted);padding:4px 8px 0}
+}
 
 /* ---------- objetivos ---------- */
 .gl-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;margin:8px 0 12px}
@@ -376,6 +423,8 @@ table.lg-t{border-collapse:collapse;width:100%;min-width:560px}
     </div>
     <button class="navitem" id="navHome">🏠 <span>Entrada</span></button>
     <button class="navitem" id="navGoals" style="margin-top:2px">🎯 <span>Objetivos</span></button>
+    <button class="navitem" id="navRem" style="margin-top:2px">🔔 <span>Reminders</span></button>
+    <button class="navitem" id="navAbc" style="margin-top:2px">🧠 <span>Psicología</span></button>
     <div class="sec-title"><span>Páginas</span><button class="mini" id="btnAddRoot" title="Nueva página">+</button></div>
     <div id="tree"></div>
     <div class="side-foot">
@@ -439,6 +488,14 @@ table.lg-t{border-collapse:collapse;width:100%;min-width:560px}
 
     <section class="view hidden" id="viewGoals">
       <div class="pagewrap" id="goalsWrap" style="max-width:900px"></div>
+    </section>
+
+    <section class="view hidden" id="viewRem">
+      <div class="pagewrap" id="remWrap" style="max-width:800px"></div>
+    </section>
+
+    <section class="view hidden" id="viewAbc">
+      <div class="pagewrap" id="abcWrap" style="max-width:1100px"></div>
     </section>
 
     <section class="view hidden" id="viewPage">
@@ -772,6 +829,7 @@ function defaultState(){
     ],
     board: defaultBoard(),
     goals: {weeks:{}, log:{}},
+    abc: {name:'', rows:[]},
     ui: {theme:'auto', names:true, walk:true}
   };
 }
@@ -800,6 +858,7 @@ function normBlocks(arr){
       if(cols.length >= 2){ b.cols = cols; out.push(b); } else cols.forEach(c => out.push(...c.blocks));
     } else if(b.t === 'table'){ out.push(Object.assign(normTable(b), {id:b.id})); }
     else if(b.t === 'ledger'){ out.push(normLedger(b)); }
+    else if(b.t === 'file'){ b.x = ''; b.files = (Array.isArray(b.files) ? b.files : []).filter(f => f && typeof f.path === 'string' && f.path && !f.path.startsWith('local/')).map(f => ({id:f.id || uid(), name:String(f.name || 'archivo').slice(0, 120), path:f.path.slice(0, 300), mime:f.mime === 'application/pdf' ? 'application/pdf' : (/^image\//.test(f.mime) ? f.mime : 'image/jpeg'), size:Math.max(0, +f.size || 0)})); out.push(b); }
     else { b.x = String(b.x ?? ''); b.c = !!b.c; if(b.t === 'wsp' || b.t === 'link') b.l = String(b.l ?? ''); out.push(b); }
   });
   return out.length ? out : [mkBlock('p','')];
@@ -835,6 +894,8 @@ function normalize(s){
     if(Object.keys(o).length) glog[dk] = o;
   }
   s.goals = {weeks:gweeks, log:glog};
+  const ab = (s.abc && typeof s.abc === 'object') ? s.abc : {}, sl = v => String(v == null ? '' : v).slice(0, 3000);
+  s.abc = {name:sl(ab.name).slice(0, 80), rows:(Array.isArray(ab.rows) ? ab.rows : []).map(r => ({id:(r && r.id) || uid(), date:/^\d{4}-\d{2}-\d{2}$/.test(r && r.date) ? r.date : '', a:sl(r && r.a), b:sl(r && r.b), e:sl(r && r.e).slice(0, 300), c:sl(r && r.c)}))};
   const old = s.ui || {};
   s.ui = Object.assign({theme:'auto', names:true, walk:true}, old);
   if(!old.theme && old.night === true) s.ui.theme = 'night';
@@ -891,7 +952,7 @@ async function refreshFromCloud(){
   if(lastCloudTs && new Date(data.updated_at) > new Date(lastCloudTs) && !dirty){
     state = normalize(data.data); lastCloudTs = data.updated_at; saveLocal();
     ensureRT(); syncLabels(); applyTheme();
-    if(cur !== 'home' && cur !== 'goals' && !state.pages[cur]) cur = 'home';
+    if(cur !== 'home' && cur !== 'goals' && cur !== 'abc' && cur !== 'rem' && !state.pages[cur]) cur = 'home';
     renderAll(); toast('Actualicé tus cosas desde la nube ☁️');
   }
 }
@@ -1222,7 +1283,7 @@ function deletePage(id){
   removeFromParent(id);
   ids.forEach(i => delete state.pages[i]);
   save();
-  if(cur !== 'home' && cur !== 'goals' && !state.pages[cur]){ cur = 'home'; history.replaceState(null, '', '#/home'); }
+  if(cur !== 'home' && cur !== 'goals' && cur !== 'abc' && cur !== 'rem' && !state.pages[cur]){ cur = 'home'; history.replaceState(null, '', '#/home'); }
 }
 function reId(blocks){ blocks.forEach(b => { b.id = uid(); if(b.cols) b.cols.forEach(c => { c.id = uid(); reId(c.blocks); }); }); }
 function duplicatePage(id, parent){
@@ -1367,7 +1428,7 @@ function go(id){
 }
 function route(){
   const h = location.hash.replace(/^#\/?/, '');
-  cur = h === 'goals' ? 'goals' : (h && h !== 'home' && state.pages[h]) ? h : 'home';
+  cur = (h === 'goals' || h === 'abc' || h === 'rem') ? h : (h && h !== 'home' && state.pages[h]) ? h : 'home';
   renderAll();
   if(isMobile()) openSide(false);
 }
@@ -1376,6 +1437,8 @@ function renderCrumbs(){
   const c = $('#crumbs');
   const parts = [['home', '🏠 Entrada']];
   if(cur === 'goals') parts.push(['goals', '🎯 Objetivos']);
+  else if(cur === 'abc') parts.push(['abc', '🧠 Psicología']);
+  else if(cur === 'rem') parts.push(['rem', '🔔 Reminders']);
   else if(cur !== 'home'){
     const chain = []; let p = P(cur); while(p){ chain.unshift(p); p = p.parent ? P(p.parent) : null; }
     chain.forEach(q => parts.push([q.id, iconHTML(q.icon) + ' ' + esc(q.title || 'Sin título'), true]));
@@ -1385,17 +1448,25 @@ function renderCrumbs(){
 $('#crumbs').addEventListener('click', e => { const a = e.target.closest('[data-go]'); if(a) go(a.dataset.go); });
 $('#navHome').addEventListener('click', () => go('home'));
 $('#navGoals').addEventListener('click', () => go('goals'));
+$('#navAbc').addEventListener('click', () => go('abc'));
+$('#navRem').addEventListener('click', () => go('rem'));
 function renderAll(){
-  if(cur !== 'home' && cur !== 'goals' && !state.pages[cur]) cur = 'home';
+  if(cur !== 'home' && cur !== 'goals' && cur !== 'abc' && cur !== 'rem' && !state.pages[cur]) cur = 'home';
   renderTree(); renderCrumbs();
   $('#navHome').classList.toggle('active', cur === 'home');
   $('#navGoals').classList.toggle('active', cur === 'goals');
-  const home = cur === 'home', goals = cur === 'goals';
+  $('#navAbc').classList.toggle('active', cur === 'abc');
+  $('#navRem').classList.toggle('active', cur === 'rem');
+  const home = cur === 'home', goals = cur === 'goals', abc = cur === 'abc', remv = cur === 'rem';
+  $('#viewRem').classList.toggle('hidden', !remv);
+  $('#viewAbc').classList.toggle('hidden', !abc);
   $('#viewHome').classList.toggle('hidden', !home);
   $('#viewGoals').classList.toggle('hidden', !goals);
-  $('#viewPage').classList.toggle('hidden', home || goals);
+  $('#viewPage').classList.toggle('hidden', home || goals || abc || remv);
   if(home){ renderHome(); startWorld(); }
   else if(goals){ stopWorld(); renderGoals(); }
+  else if(abc){ stopWorld(); renderAbc(); }
+  else if(remv){ stopWorld(); renderRem(); remLoad().then(() => { if(cur === 'rem') renderRem(); }); }
   else { stopWorld(); renderPage(cur); }
 }
 function renderCards(){
@@ -1621,6 +1692,7 @@ const SLASH = [
   {k:'wsp', ic:'💬', n:'Num-WSP', d:'Número que abre WhatsApp', kw:'whatsapp wsp numero telefono'},
   {k:'video', ic:'🎬', n:'Short-video', d:'Reel, TikTok o Short', kw:'reel tiktok short youtube instagram video'},
   {k:'link', ic:'🔗', n:'Link', d:'Un nombre bonito con un link largo detrás', kw:'enlace url aliexpress pagina web'},
+  {k:'file', ic:'🖼️', n:'Imagen o PDF', d:'Sube fotos, capturas o PDFs (comprobantes, gastos)', kw:'imagen foto pdf archivo comprobante recibo captura adjunto boleta'},
   {k:'hr', ic:'―', n:'Separador', d:'Línea divisoria', kw:'linea divisor'},
   {k:'sub', ic:'📄', n:'Subpágina', d:'Crear una página dentro de esta', kw:'pagina'}
 ];
@@ -1759,6 +1831,7 @@ function blockEl(b){
   if(b.t === 'wsp'){ d.classList.add('wsp'); wspView(d, b, !b.x); return d; }
   if(b.t === 'video'){ videoView(d, b, !b.x); return d; }
   if(b.t === 'ledger'){ ledgerView(d, b); return d; }
+  if(b.t === 'file'){ fileView(d, b); return d; }
   if(b.t === 'link'){ d.classList.add('lk'); linkView(d, b, !b.x); return d; }
   if(b.t === 'sub'){
     const q = P(b.x), bt = document.createElement('button'); bt.className = 'card-p'; bt.style.cssText = 'flex:1;max-width:440px';
@@ -1969,11 +2042,13 @@ function slashPick(k){
   else if(k === 'link'){ b.t = 'link'; b.x = ''; b.l = ''; }
   else if(k === 'wsp'){ b.t = 'wsp'; b.x = ''; b.l = ''; }
   else if(k === 'video'){ b.t = 'video'; b.x = ''; }
+  else if(k === 'file'){ b.t = 'file'; b.x = ''; b.files = []; }
   else if(k === 'hr'){ b.t = 'hr'; b.x = ''; }
   const old = $('.block[data-id="' + b.id + '"]', pageEl); const ne = blockEl(b); old.replaceWith(ne);
   const nxt = loc.arr[loc.idx + 1];
   if(!nxt || !TXT.has(nxt.t)){ const nb = mkBlock('p',''); loc.arr.splice(loc.idx + 1, 0, nb); ne.after(blockEl(nb)); if(k === 'hr') focusBlock(nb.id, 0); }
   if(k === 'table' || k === 'ledger') focusBlock(b.id, 0);
+  if(k === 'file' && ne._pick) setTimeout(() => ne._pick(), 0);
   save();
 }
 $('#slash').addEventListener('mousedown', e => { e.preventDefault(); const bt = e.target.closest('.si'); if(bt) slashPick(bt.dataset.k); });
@@ -2084,6 +2159,95 @@ function linkView(d, b, editing){
   const dom = document.createElement('div'); dom.className = 'lkdom'; dom.textContent = x ? x.hostname.replace(/^www\./, '') : '';
   const ed = document.createElement('button'); ed.className = 'wedit'; ed.textContent = '✎'; ed.title = 'Editar nombre o link'; ed.style.cssText = 'align-self:flex-start;margin-top:4px'; ed.onclick = () => linkView(d, b, true);
   box.append(a, dom); d.append(ed);
+}
+
+
+/* =====================================================================
+   ARCHIVOS: imágenes y PDFs (Supabase Storage, bucket privado "chiquero-files")
+   ===================================================================== */
+const FILE_BUCKET = 'chiquero-files', FILE_MAX = 10 * 1024 * 1024;
+const localFiles = new Map(), urlCache = new Map();
+const fileExt = (n, m) => { const e = (String(n).match(/\.([a-z0-9]{1,5})$/i) || [])[1]; return (e || (m === 'application/pdf' ? 'pdf' : 'jpg')).toLowerCase(); };
+const fmtSize = n => n > 1048576 ? (n/1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(n/1024)) + ' KB';
+async function shrinkImage(f){
+  if(!/^image\/(jpeg|png|webp|heic|heif)$/i.test(f.type) || f.size < 250 * 1024) return f;
+  try {
+    const bmp = await createImageBitmap(f), k = Math.min(1, 1800 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement('canvas'); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    const c = cv.getContext('2d'); c.fillStyle = '#fff'; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(bmp, 0, 0, cv.width, cv.height);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/jpeg', .85));
+    return (blob && blob.size < f.size) ? new File([blob], f.name.replace(/\.[a-z0-9]+$/i, '') + '.jpg', {type:'image/jpeg'}) : f;
+  } catch(e){ return f; }
+}
+async function fileUpload(f0){
+  const isPdf = f0.type === 'application/pdf' || /\.pdf$/i.test(f0.name), isImg = /^image\//.test(f0.type);
+  if(!isPdf && !isImg) throw new Error('Solo imágenes o PDF');
+  const f = isImg ? await shrinkImage(f0) : f0;
+  if(f.size > FILE_MAX) throw new Error('«' + f0.name + '» pesa más de 10 MB');
+  const mime = isPdf ? 'application/pdf' : (f.type || 'image/jpeg');
+  const id = uid(), item = {id, name:f0.name.slice(0, 120), path:'', mime, size:f.size};
+  if(cloudOn && session){
+    item.path = session.user.id + '/' + id + '.' + fileExt(f.name, mime);
+    const { error } = await sb.storage.from(FILE_BUCKET).upload(item.path, f, {contentType:mime, upsert:false});
+    if(error) throw new Error(/bucket/i.test(error.message) ? 'Falta crear el bucket de archivos en Supabase (corre setup-archivos.sql)' : error.message);
+  } else { item.path = 'local/' + id; localFiles.set(item.path, f); }
+  return item;
+}
+async function fileUrl(it){
+  if(it.path.startsWith('local/')){ const f = localFiles.get(it.path); return f ? (urlCache.get(it.path) || (urlCache.set(it.path, URL.createObjectURL(f)), urlCache.get(it.path))) : null; }
+  const c = urlCache.get(it.path); if(c && c.exp > Date.now()) return c.url;
+  if(!cloudOn || !session) return null;
+  const { data, error } = await sb.storage.from(FILE_BUCKET).createSignedUrl(it.path, 3600);
+  if(error || !data) return null;
+  urlCache.set(it.path, {url:data.signedUrl, exp:Date.now() + 3300 * 1000}); return data.signedUrl;
+}
+async function fileDelete(it){
+  if(it.path.startsWith('local/')){ localFiles.delete(it.path); return; }
+  if(cloudOn && session) await sb.storage.from(FILE_BUCKET).remove([it.path]);
+  urlCache.delete(it.path);
+}
+function openViewer(it, url){
+  let v = $('#fileViewer');
+  if(!v){ v = document.createElement('div'); v.id = 'fileViewer'; v.className = 'fviewer hidden'; document.body.append(v); v.addEventListener('click', e => { if(e.target === v || e.target.closest('[data-x]')) v.classList.add('hidden'), v.innerHTML = ''; }); document.addEventListener('keydown', e => { if(e.key === 'Escape' && !v.classList.contains('hidden')){ v.classList.add('hidden'); v.innerHTML = ''; } }); }
+  const body = it.mime === 'application/pdf' ? '<iframe src="' + esc(url) + '" title="' + esc(it.name) + '"></iframe>' : '<img src="' + esc(url) + '" alt="' + esc(it.name) + '">';
+  v.innerHTML = '<div class="fv-bar"><b>' + esc(it.name) + '</b><span><a class="btn sm" href="' + esc(url) + '" target="_blank" rel="noopener">Abrir aparte ↗</a> <button class="btn sm" data-x>✕ Cerrar</button></span></div>' + body;
+  v.classList.remove('hidden');
+}
+function fileView(d, b){
+  [...d.children].forEach(ch => { if(!ch.classList.contains('bh')) ch.remove(); });
+  d.classList.add('fl');
+  const box = document.createElement('div'); box.className = 'flbox'; d.append(box);
+  const grid = document.createElement('div'); grid.className = 'flgrid'; box.append(grid);
+  const inp = document.createElement('input'); inp.type = 'file'; inp.multiple = true; inp.accept = 'image/*,application/pdf'; inp.hidden = true; box.append(inp);
+  const up = async files => {
+    files = [...files]; if(!files.length) return;
+    const bt = $('.fladd', box); bt.disabled = true;
+    for(let i = 0; i < files.length; i++){
+      bt.textContent = 'Subiendo ' + (i+1) + '/' + files.length + '…';
+      try { b.files.push(await fileUpload(files[i])); save(); }
+      catch(e){ toast(e.message || 'No se pudo subir'); }
+    }
+    if(!(cloudOn && session)) toast('Modo local: estos archivos solo duran mientras no recargues');
+    fileView(d, b);
+  };
+  (b.files || []).forEach(it => {
+    const card = document.createElement('div'); card.className = 'flcard'; card.title = it.name;
+    const th = document.createElement('button'); th.className = 'flth'; th.type = 'button';
+    th.innerHTML = it.mime === 'application/pdf' ? '<span class="flpdf">📄<small>PDF</small></span>' : '<span class="flpdf">🖼️</span>';
+    th.onclick = async () => { const u = await fileUrl(it); if(!u) return toast('No pude abrir el archivo (¿sin conexión?)'); openViewer(it, u); };
+    if(it.mime !== 'application/pdf') fileUrl(it).then(u => { if(u){ th.innerHTML = ''; const im = document.createElement('img'); im.src = u; im.alt = it.name; im.loading = 'lazy'; th.append(im); } });
+    const nm = document.createElement('div'); nm.className = 'flname'; nm.textContent = it.name; const sz = document.createElement('small'); sz.textContent = fmtSize(it.size); nm.append(sz);
+    const x = document.createElement('button'); x.className = 'flx'; x.type = 'button'; x.textContent = '✕'; x.title = 'Quitar archivo';
+    x.onclick = async () => { if(await ask('¿Quitar archivo?', '«' + it.name + '» se borra de tu espacio.', 'Quitar')){ b.files = b.files.filter(y => y.id !== it.id); save(); try { await fileDelete(it); } catch(e){} fileView(d, b); } };
+    card.append(th, nm, x); grid.append(card);
+  });
+  const add = document.createElement('button'); add.className = 'btn fladd'; add.type = 'button'; add.textContent = b.files && b.files.length ? '＋ Añadir más' : '＋ Subir imagen o PDF';
+  add.onclick = () => inp.click(); inp.onchange = () => { up(inp.files); inp.value = ''; };
+  box.append(add);
+  box.addEventListener('dragover', e => { e.preventDefault(); box.classList.add('over'); }); box.addEventListener('dragleave', () => box.classList.remove('over'));
+  box.addEventListener('drop', e => { if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length){ e.preventDefault(); box.classList.remove('over'); up(e.dataTransfer.files); } });
+  box.addEventListener('paste', e => { const fs = [...(e.clipboardData ? e.clipboardData.files : [])]; if(fs.length){ e.preventDefault(); up(fs); } });
+  d._pick = () => inp.click();
 }
 
 /* =====================================================================
@@ -2514,6 +2678,162 @@ function bindGoals(box){
   $('#glAdd').onclick = add; $('#glName').onkeydown = ev => { if(ev.key === 'Enter') add(); };
 }
 
+
+/* =====================================================================
+   REMINDERS (se mandan a un webhook de Google Chat desde Supabase)
+   ===================================================================== */
+const REM_UNITS = {minutes:['minutos', 60000], hours:['horas', 3600000], days:['días', 86400000], weeks:['semanas', 604800000]};
+const rem = {list:[], hook:'', hookSaved:'', loaded:false, err:'', text:'', rows:[{n:1, u:'hours'}], showSent:false, status:'', timer:null};
+const remFmt = d => new Date(d).toLocaleString('es', {weekday:'short', day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'});
+const remDue = r => new Date(Date.now() + Math.max(1, Math.round(+r.n) || 1) * REM_UNITS[r.u][1]);
+function remIn(ts){
+  const ms = new Date(ts) - Date.now(); if(ms <= 0) return 'en cualquier momento';
+  const m = Math.round(ms / 60000); if(m < 60) return 'en ' + Math.max(1, m) + ' min';
+  const h = Math.floor(m / 60), mm = m % 60; if(h < 48) return 'en ' + h + ' h' + (mm ? ' ' + mm + ' min' : '');
+  return 'en ' + Math.round(h / 24) + ' días';
+}
+async function remLoad(){
+  if(!(cloudOn && session)){ rem.loaded = true; return; }
+  const [a, b] = await Promise.all([
+    sb.from('chiquero_reminders').select('id,text,due_at,sent_at').order('due_at', {ascending:true}).limit(500),
+    sb.from('chiquero_settings').select('webhook_url').maybeSingle()
+  ]);
+  if(a.error){ rem.err = /does not exist|schema cache|relation/i.test(a.error.message) ? 'setup' : a.error.message; }
+  else { rem.err = ''; rem.list = a.data || []; }
+  if(!b.error && b.data){ rem.hookSaved = b.data.webhook_url || ''; if(!rem.hookDirty) rem.hook = rem.hookSaved; }
+  rem.loaded = true;
+}
+function renderRem(){
+  const box = $('#remWrap'); if(!box) return;
+  let h = '<h1 style="margin:6px 0">🔔 Reminders</h1>';
+  if(!(cloudOn && session)){
+    box.innerHTML = h + '<p style="color:var(--muted)">Los reminders necesitan la nube (Supabase) para poder avisarte aunque tengas esto cerrado. Entra con tu cuenta y vuelve aquí.</p>'; return;
+  }
+  h += '<div class="rm-card"><b>Webhook de Google Chat</b><div class="rm-row"><input type="password" id="remHook" class="lg-in" style="flex:1;min-width:200px" placeholder="https://chat.googleapis.com/v1/spaces/…" autocomplete="off" value="' + esc(rem.hook) + '"><button class="btn" id="remHookSave">Guardar</button><button class="btn pink" id="remTest">🧪 Probar</button></div><small id="remStatus" style="color:var(--muted)">' + esc(rem.status) + '</small></div>';
+  if(rem.err === 'setup') h += '<div class="rm-card" style="background:var(--hl)">Falta crear las tablas en Supabase: corre <b>setup-recordatorios.sql</b> una sola vez en el SQL Editor y recarga.</div>';
+  else if(rem.err) h += '<div class="rm-card" style="background:var(--hl)">Error: ' + esc(rem.err) + '</div>';
+  h += '<div class="rm-card"><b>Nuevo reminder</b><textarea id="remText" class="rm-ta" placeholder="¿Qué quieres que te recuerde?">' + esc(rem.text) + '</textarea><div style="margin:6px 0 4px;color:var(--muted)"><b>Recuérdame en…</b></div>';
+  rem.rows.forEach((r, i) => {
+    h += '<div class="rm-row" data-i="' + i + '"><input type="number" min="1" max="999" class="lg-in" style="width:80px" data-f="n" value="' + r.n + '"><select class="lg-in" data-f="u">' + Object.keys(REM_UNITS).map(u => '<option value="' + u + '"' + (r.u === u ? ' selected' : '') + '>' + REM_UNITS[u][0] + '</option>').join('') + '</select><span class="rm-arrow">→ ' + remFmt(remDue(r)) + '</span>' + (rem.rows.length > 1 ? '<button class="btn sm" data-rm="' + i + '" title="Quitar">✕</button>' : '') + '</div>';
+  });
+  h += '<div class="rm-row"><button class="btn" id="remMore">＋ Añadir otro momento</button><span style="flex:1"></span><button class="btn" id="remClear">Cancelar</button><button class="btn pink" id="remSave">Guardar</button></div></div>';
+  h += '<div id="remList"></div>';
+  box.innerHTML = h;
+  drawRemList();
+  const rowsBox = () => box.querySelectorAll('.rm-row[data-i]');
+  $('#remText').oninput = e => { rem.text = e.target.value; };
+  $('#remHook').oninput = e => { rem.hook = e.target.value.trim(); rem.hookDirty = true; };
+  box.onchange = e => { const row = e.target.closest('.rm-row[data-i]'); if(row && e.target.dataset.f){ rem.rows[+row.dataset.i][e.target.dataset.f] = e.target.dataset.f === 'n' ? (+e.target.value || 1) : e.target.value; renderRem(); } };
+  box.oninput = e => { const row = e.target.closest('.rm-row[data-i]'); if(row && e.target.dataset.f === 'n'){ rem.rows[+row.dataset.i].n = +e.target.value || 1; row.querySelector('.rm-arrow').textContent = '→ ' + remFmt(remDue(rem.rows[+row.dataset.i])); } };
+  box.onclick = async e => {
+    const t = e.target.closest('button'); if(!t) return;
+    if(t.id === 'remMore'){ const l = rem.rows[rem.rows.length - 1]; rem.rows.push({n:l.n + 1, u:l.u}); renderRem(); }
+    else if(t.dataset.rm != null){ rem.rows.splice(+t.dataset.rm, 1); renderRem(); }
+    else if(t.id === 'remClear'){ rem.text = ''; rem.rows = [{n:1, u:'hours'}]; renderRem(); }
+    else if(t.id === 'remHookSave') await remSaveHook(true);
+    else if(t.id === 'remTest') await remTest();
+    else if(t.id === 'remSave'){
+      const text = rem.text.trim(); if(!text){ toast('Escribe qué quieres recordar 🐷'); $('#remText').focus(); return; }
+      const rows = rem.rows.map(r => ({user_id:session.user.id, text:text.slice(0, 1500), due_at:remDue(r).toISOString()}));
+      t.disabled = true; const { error } = await sb.from('chiquero_reminders').insert(rows);
+      if(error){ toast('No pude guardar: ' + error.message); t.disabled = false; return; }
+      rem.text = ''; rem.rows = [{n:1, u:'hours'}]; await remLoad(); renderRem(); toast(rows.length > 1 ? 'Listo: ' + rows.length + ' reminders ⏰' : 'Reminder guardado ⏰');
+    }
+    else if(t.dataset.del){
+      const { error } = await sb.from('chiquero_reminders').delete().eq('id', t.dataset.del); if(error) return toast(error.message);
+      rem.list = rem.list.filter(x => x.id !== t.dataset.del); drawRemList();
+    }
+    else if(t.id === 'remSent'){ rem.showSent = !rem.showSent; drawRemList(); }
+    else if(t.id === 'remPurge'){ if(await ask('¿Borrar enviados?', 'Se quitan los reminders que ya se mandaron.', 'Borrar')){ await sb.from('chiquero_reminders').delete().not('sent_at', 'is', null); await remLoad(); drawRemList(); } }
+  };
+}
+function drawRemList(){
+  const c = $('#remList'); if(!c) return;
+  const up = rem.list.filter(x => !x.sent_at), sent = rem.list.filter(x => x.sent_at).sort((a, b) => b.sent_at.localeCompare(a.sent_at));
+  let h = '<h3 style="margin:16px 0 6px">⏳ Próximos' + (up.length ? ' (' + up.length + ')' : '') + '</h3>';
+  if(!up.length) h += '<p style="color:var(--muted)">No tienes reminders pendientes.</p>';
+  up.forEach(x => { h += '<div class="rm-item"><div style="flex:1;min-width:0"><div class="rm-t">' + esc(x.text) + '</div><small style="color:var(--muted)">' + remFmt(x.due_at) + ' · ' + remIn(x.due_at) + '</small></div><button class="btn sm" data-del="' + x.id + '" title="Borrar">✕</button></div>'; });
+  if(sent.length){
+    h += '<div style="margin-top:12px"><button class="btn sm" id="remSent">' + (rem.showSent ? '▾' : '▸') + ' Enviados (' + sent.length + ')</button>' + (rem.showSent ? ' <button class="btn sm" id="remPurge">Borrar enviados</button>' : '') + '</div>';
+    if(rem.showSent) sent.slice(0, 30).forEach(x => { h += '<div class="rm-item sent"><div style="flex:1;min-width:0"><div class="rm-t">✅ ' + esc(x.text) + '</div><small style="color:var(--muted)">enviado ' + remFmt(x.sent_at) + '</small></div><button class="btn sm" data-del="' + x.id + '" title="Borrar">✕</button></div>'; });
+  }
+  c.innerHTML = h;
+}
+function remSay(m){ rem.status = m; const s = $('#remStatus'); if(s) s.textContent = m; }
+async function remSaveHook(show){
+  const u = ($('#remHook') ? $('#remHook').value : rem.hook).trim();
+  if(u && !/^https:\/\/chat\.googleapis\.com\//.test(u)){ remSay('Ese link no parece de Google Chat (debe empezar con https://chat.googleapis.com/…)'); return false; }
+  const { error } = await sb.from('chiquero_settings').upsert({user_id:session.user.id, webhook_url:u || null, updated_at:new Date().toISOString()});
+  if(error){ remSay(/does not exist|schema cache|relation/i.test(error.message) ? 'Falta correr setup-recordatorios.sql en Supabase' : 'No pude guardar: ' + error.message); return false; }
+  rem.hookSaved = u; rem.hook = u; rem.hookDirty = false; if(show) remSay(u ? 'Webhook guardado ✔' : 'Webhook borrado'); return true;
+}
+async function remTest(){
+  if(!await remSaveHook(false)) return;
+  if(!rem.hookSaved){ remSay('Pega primero el link del webhook'); return; }
+  remSay('Enviando prueba…');
+  const r = await sb.rpc('chiquero_test_webhook');
+  if(r.error){
+    if(/chiquero_test_webhook|schema cache|function/i.test(r.error.message)){   // sin SQL: intento directo desde el navegador
+      try { await fetch(rem.hookSaved, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=UTF-8'}, body:JSON.stringify({text:'🔔 Prueba de Mi Puerkeo 🐷'})}); remSay('Enviado desde el navegador: revisa tu chat. (Para que los reminders lleguen con la página cerrada corre setup-recordatorios.sql)'); }
+      catch(e){ remSay('No pude enviarlo: ' + e.message); }
+    } else remSay(/no_webhook/.test(r.error.message) ? 'Pega primero el link del webhook' : 'Error: ' + r.error.message);
+    return;
+  }
+  for(let i = 0; i < 6; i++){
+    await new Promise(res => setTimeout(res, 1200));
+    const s = await sb.rpc('chiquero_http_status', {rid:r.data});
+    if(s.data != null){ remSay(s.data >= 200 && s.data < 300 ? '✅ ¡Llegó! Google Chat respondió ' + s.data + '. Revisa tu chat.' : '❌ Google Chat respondió ' + s.data + '. Revisa que el link esté completo y vigente.'); return; }
+  }
+  remSay('Se envió, pero Google Chat aún no responde. Revisa tu chat en unos segundos.');
+}
+setInterval(async () => { if(cur === 'rem' && !document.hidden && cloudOn && session){ await remLoad(); drawRemList(); } }, 30000);
+
+/* =====================================================================
+   AUTORREGISTRO ABC (¿Qué pasó? / ¿Qué pensé? / Emoción / Conducta)
+   ===================================================================== */
+function renderAbc(){
+  const box = $('#abcWrap'); if(!box) return;
+  const A = state.abc, today = (typeof todayK === 'function') ? todayK() : '';
+  let h = '<h1 style="margin:6px 0">🧠 Psicología</h1><h3 style="margin:0 0 6px;color:var(--muted);font-weight:600">Autorregistro ABC</h3>';
+  h += '<div style="display:flex;gap:8px;align-items:center;margin:6px 0 12px;flex-wrap:wrap"><b>Nombre:</b> <input type="text" id="abcName" class="lg-in" style="width:240px" maxlength="80" value="' + esc(A.name) + '" placeholder="(opcional)"></div>';
+  h += '<table class="abc-t"><thead><tr><th class="c-date">Fecha</th><th>¿QUÉ PASÓ?</th><th>¿QUÉ PENSÉ?</th><th class="c-emo">EMOCIÓN<br>DEL 1 AL 10</th><th>CONDUCTA</th><th class="c-del"></th></tr></thead><tbody>';
+  A.rows.forEach(r => {
+    h += '<tr data-r="' + r.id + '"><td class="c-date"><span class="abc-lbl">Fecha</span><input type="date" data-f="date" value="' + esc(r.date) + '"></td>'
+      + '<td><span class="abc-lbl">¿Qué pasó?</span><textarea data-f="a" placeholder="El hecho, sin interpretar">' + esc(r.a) + '</textarea></td>'
+      + '<td><span class="abc-lbl">¿Qué pensé?</span><textarea data-f="b" placeholder="Un pensamiento por línea">' + esc(r.b) + '</textarea></td>'
+      + '<td class="c-emo"><span class="abc-lbl">Emoción del 1 al 10</span><textarea data-f="e" placeholder="Ej: Tristeza 06">' + esc(r.e) + '</textarea></td>'
+      + '<td><span class="abc-lbl">Conducta</span><textarea data-f="c" placeholder="Qué hice / qué dije">' + esc(r.c) + '</textarea></td>'
+      + '<td class="c-del"><button class="btn sm" data-del="' + r.id + '" title="Quitar fila">✕</button></td></tr>';
+  });
+  h += '</tbody></table>';
+  if(!A.rows.length) h += '<p style="color:var(--muted)">Aún no hay filas. Toca «Añadir fila» para empezar.</p>';
+  h += '<div style="margin:12px 0"><button class="btn" id="abcAdd">➕ Añadir fila</button></div>';
+  box.innerHTML = h;
+  const fit = t => { t.style.height = 'auto'; t.style.height = Math.max(64, t.scrollHeight) + 'px'; };
+  box.querySelectorAll('textarea').forEach(fit);
+  $('#abcName').oninput = e => { A.name = e.target.value.slice(0, 80); save(); };
+  box.oninput = e => {
+    const f = e.target.dataset.f, tr = e.target.closest('tr[data-r]'); if(!f || !tr) return;
+    const row = A.rows.find(x => x.id === tr.dataset.r); if(!row) return;
+    row[f] = e.target.value; if(e.target.tagName === 'TEXTAREA') fit(e.target);
+    save();
+  };
+  box.onchange = e => { if(e.target.dataset.f === 'date'){ const tr = e.target.closest('tr[data-r]'), row = tr && A.rows.find(x => x.id === tr.dataset.r); if(row){ row.date = e.target.value; save(); } } };
+  box.onclick = async e => {
+    const d = e.target.closest('[data-del]');
+    if(d){
+      const row = A.rows.find(x => x.id === d.dataset.del); if(!row) return;
+      const empty = !(row.a || row.b || row.e || row.c);
+      if(empty || await ask('¿Quitar fila?', 'Se borra esta fila del autorregistro.', 'Quitar')){ A.rows = A.rows.filter(x => x.id !== row.id); save(); renderAbc(); }
+      return;
+    }
+    if(e.target.closest('#abcAdd')){
+      A.rows.push({id:uid(), date:today, a:'', b:'', e:'', c:''}); save(); renderAbc();
+      const ts = box.querySelectorAll('tbody tr:last-child textarea'); if(ts[0]) ts[0].focus();
+    }
+  };
+}
+
 /* =====================================================================
    11. ENTRADA: tabla de actividades + ruleta
    ===================================================================== */
@@ -2641,7 +2961,9 @@ $('#btnImport').addEventListener('click', () => $('#fileImport').click());
 const boardHasContent = t => t && t.rows.slice(1).some(r => r.slice(1).some(c => String(c).trim()));
 async function importData(obj){
   const src = obj.state || obj;
-  if(!src.pages || typeof src.pages !== 'object') throw new Error('el archivo no tiene páginas');
+  const hasAbc = src.abc && Array.isArray(src.abc.rows) && src.abc.rows.length;
+  if((!src.pages || typeof src.pages !== 'object') && !hasAbc) throw new Error('el archivo no tiene páginas ni registros');
+  if(!src.pages || typeof src.pages !== 'object') src.pages = {};
   const map = {}; Object.keys(src.pages).forEach(id => map[id] = uid());
   const roots = Array.isArray(src.root) ? src.root.filter(id => src.pages[id]) : Object.keys(src.pages).filter(id => !src.pages[id].parent);
   Object.entries(src.pages).forEach(([id, p]) => {
@@ -2657,8 +2979,15 @@ async function importData(obj){
     const nb = normTable(clone(src.board)); nb.id = uid();
     if(!boardHasContent(state.board) || await ask('¿Reemplazar tu tabla de la entrada?', 'El archivo trae una tabla de actividades. Si aceptas, reemplaza la que tienes ahora.', 'Reemplazar')){ state.board = nb; boardMsg = ' + tabla de actividades'; }
   }
+  let abcMsg = '';
+  if(hasAbc){
+    const sig = r => [r.a, r.b, r.e, r.c].join('|'), have = new Set(state.abc.rows.map(sig));
+    const add = normalize({abc:{rows:clone(src.abc.rows)}}).abc.rows.filter(r => !have.has(sig(r)));
+    add.forEach(r => { r.id = uid(); state.abc.rows.push(r); });
+    abcMsg = ' + ' + add.length + ' filas de Psicología';
+  }
   save(); $('#settings').classList.add('hidden'); renderAll();
-  toast('Importado: ' + Object.keys(map).length + ' páginas' + boardMsg + ' ✨');
+  toast('Importado: ' + Object.keys(map).length + ' páginas' + boardMsg + abcMsg + ' ✨');
 }
 $('#fileImport').addEventListener('change', async e => {
   const f = e.target.files[0]; e.target.value = ''; if(!f) return;
