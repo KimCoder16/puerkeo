@@ -597,6 +597,7 @@ table.lg-t{border-collapse:collapse;width:100%;min-width:560px}
 'use strict';
 
 /* ---------- CONFIGURACIÓN ---------- */
+const BUILD_ID = '20261211-093430';   // se cambia en cada versión nueva: las pestañas abiertas lo detectan y se recargan
 const SUPABASE_URL = 'https://zikwyufkiytnylioeghc.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_hQsNsFqjR9EF6ICknMv0-Q_99gKEBBK';   // clave publishable (pública por diseño)
 /* ----------------------------------- */
@@ -3028,6 +3029,30 @@ document.addEventListener('visibilitychange', () => {
   else refreshFromCloud();
 });
 window.addEventListener('pagehide', () => { if(state){ saveLocal(); if(cloudOn && session && dirty) pushCloud(); } });
+
+/* ---------- versión nueva: las pestañas abiertas se recargan solas ---------- */
+let vBusy = false, vNew = false;
+async function reloadForNewVersion(){
+  if(vBusy) return; vBusy = true;
+  try { if(state){ saveLocal(); if(cloudOn && session && dirty) await pushCloud(); } } catch(e){}
+  location.reload();
+}
+async function checkVersion(){
+  if(vBusy || location.protocol === 'file:') return;
+  try {
+    const r = await fetch(location.pathname + '?_v=' + Date.now(), {cache:'no-store'}); if(!r.ok) return;
+    const m = (await r.text()).match(/BUILD_ID = '([\w-]+)'/);
+    if(!m || m[1] === BUILD_ID) return;
+    vNew = true;
+    const el = document.activeElement, typing = !document.hidden && el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable);
+    if(typing){ toast('Hay una versión nueva ✨ — se recarga en cuanto termines de escribir'); return; }
+    reloadForNewVersion();
+  } catch(e){}
+}
+document.addEventListener('focusout', () => { if(vNew) setTimeout(() => { const el = document.activeElement; if(!(el && (/^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable))) reloadForNewVersion(); }, 400); });
+setInterval(checkVersion, 60000);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) checkVersion(); });
+window.addEventListener('focus', checkVersion);
 async function main(){
   drawLogos();
   applyTheme();
